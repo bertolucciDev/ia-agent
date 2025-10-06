@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste IA WebSocket</title>
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+    }
+    input, button {
+      padding: 0.5rem;
+      font-size: 1rem;
+      margin-right: 0.5rem;
+    }
+    p {
+      margin-top: 1rem;
+      font-weight: bold;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Teste IA WebSocket</h1>
+  <input type="text" id="messageInput" placeholder="Digite sua mensagem..." />
+  <button id="sendBtn">Enviar</button>
+  <p id="response">Resposta aparecerá aqui</p>
+
+<script>
+  // Conecta ao WebSocket do backend (porta 3000)
+  const socket = io('http://localhost:3000');
+
+  const input = document.getElementById('messageInput');
+  const btn = document.getElementById('sendBtn');
+  const response = document.getElementById('response');
+
+  // Recebe mensagens do backend
+  socket.on('response', (data) => {
+    response.textContent = data.message; // acessar a propriedade 'message'
+  });
+
+  socket.on('error', (data) => {
+    response.textContent = data.message || 'Erro desconhecido';
+  });
+
+  // Envia mensagem para o backend
+  btn.addEventListener('click', () => {
+    const message = input.value.trim();
+    if (!message) return;
+
+    socket.emit('message', message);
+    response.textContent = 'Aguardando resposta...';
+    input.value = '';
+  });
+
+  // Permite enviar mensagem pressionando Enter
+  input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') btn.click();
+  });
+</script>
+
+</body>
+</html>
